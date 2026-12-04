@@ -1,9 +1,7 @@
 process filterRemappedReads {
 
 	input:
-	tuple val(sample_name), path(remapped_bam), path(remapped_bam_index)
-	path bam_to_remap
-	path bam_not_overlapping_geno
+	tuple val(sample_name), path(remapped_bam), path(remapped_bam_index), path(bam_to_remap), path(bam_not_overlapping_geno)
 	val out_dir
 	val experiment_name
 
