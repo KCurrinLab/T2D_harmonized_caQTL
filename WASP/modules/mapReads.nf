@@ -1,9 +1,7 @@
 process mapReads {
 
 	input:
-	val sample_name
-	path r1_fastq
-	path r2_fastq
+	tuple val(sample_name), path(r1_fastq), path(r2_fastq)
 	val aligner_dir
 	val aligner_name
 	val genome_index_dir

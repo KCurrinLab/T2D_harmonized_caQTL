@@ -37,8 +37,11 @@ workflow {
 	filterBam(bam_ch,params.primary_nuclear_chr,params.out_dir)
 	convertGenotypes(params.VCF_dir,params.VCF_glob,params.chrom_sizes,params.out_dir)
 	getReadsToRemap(filterBam.out.bam,convertGenotypes.out.geno,params.out_dir)
-	mapReads(getReadsToRemap.out.sample_name,getReadsToRemap.out.r1_fastq,getReadsToRemap.out.r2_fastq,params.aligner_dir,params.aligner_name,params.genome_index_dir,params.genome_index_prefix)
-	filterRemappedReads(mapReads.out,getReadsToRemap.out.bam_to_remap,getReadsToRemap.out.bam_not_overlapping_geno,params.out_dir,params.experiment_name)
+	mapReads(getReadsToRemap.out.fastqs,params.aligner_dir,params.aligner_name,params.genome_index_dir,params.genome_index_prefix)
+	// Join by sample_name: mapReads and getReadsToRemap finish in different orders across samples,
+	// so pairing their output channels by position can mix files from different samples.
+	remap_ch = mapReads.out.join(getReadsToRemap.out.bams, failOnMismatch: true, failOnDuplicate: true)
+	filterRemappedReads(remap_ch,params.out_dir,params.experiment_name)
 
 }
 
